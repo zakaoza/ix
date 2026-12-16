@@ -1,6 +1,7 @@
-// The 32x32 painter, and drawing icons everywhere else on the page.
+// The painter for 32x32 and 16x16, and drawing icons everywhere else on the page.
 import { SIZE } from './self.js';
-import { $, el } from './ui.js';
+import { DARKNESS, halve, shadow } from './shadows.js';
+import { $, el, toast } from './ui.js';
 
 const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
 
@@ -15,14 +16,16 @@ export function drawIcon(canvas, { colors, pixels }, aura) {
 const TOOLS = { pen: 'Pen', big: 'Big brush', fill: 'Fill', erase: 'Eraser', pick: 'Pick colour' };
 
 /**
- * `icon()` gives the icon that is being painted. `before()` is called once before every change,
+ * `design()` gives what is being made: its icon, aura and size. A 16x16 icon is kept as 32x32 with blocks of 2x2,
+ * so codes and Discord need not know the difference. `before()` is called once before every change,
  * so it can be undone, and `changed()` after every stroke step.
  */
-export function createPainter({ icon, aura, before, changed }) {
+export function createPainter({ design, before, changed }) {
+  const icon = () => design().icon;
+  const size = () => design().size;
   const easel = $('easel');
   const paint = easel.getContext('2d');
   const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
-  const cell = easel.width / SIZE;
   let tool = 'pen';
   let color = 1;
   let last = null; // The previous pixel of the stroke that is being drawn
@@ -30,40 +33,45 @@ export function createPainter({ icon, aura, before, changed }) {
 
   const cells = ([x, y]) => {
     const list = tool === 'big' ? [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]] : [[x, y]];
-    return ($('mirror').checked ? [...list, ...list.map(([a, b]) => [SIZE - 1 - a, b])] : list)
-      .filter(([a, b]) => a >= 0 && a < SIZE && b >= 0 && b < SIZE);
+    return ($('mirror').checked ? [...list, ...list.map(([a, b]) => [size() - 1 - a, b])] : list)
+      .filter(([a, b]) => a >= 0 && a < size() && b >= 0 && b < size());
   };
 
+  /** Colours one square of the grid, which is 2x2 pixels in a 16x16 icon. */
+  function put([x, y], to) {
+    const block = SIZE / size();
+    for (let b = 0; b < block; b += 1) for (let a = 0; a < block; a += 1) icon().pixels[(y * block + b) * SIZE + x * block + a] = to;
+  }
+  const at = ([x, y]) => icon().pixels[(y * SIZE + x) * (SIZE / size())];
+
   function fill([x, y], to) {
-    const { pixels } = icon();
-    const from = pixels[y * SIZE + x];
+    const from = at([x, y]);
     if (from === to) return;
     const todo = [[x, y]];
     while (todo.length) {
       const [a, b] = todo.pop();
-      if (a < 0 || a >= SIZE || b < 0 || b >= SIZE || pixels[b * SIZE + a] !== from) continue;
-      pixels[b * SIZE + a] = to;
+      if (a < 0 || a >= size() || b < 0 || b >= size() || at([a, b]) !== from) continue;
+      put([a, b], to);
       todo.push([a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]);
     }
   }
 
-  function dab(at) {
-    const { pixels } = icon();
-    if (tool === 'fill') for (const spot of cells(at)) fill(spot, color);
-    else for (const [x, y] of cells(at)) pixels[y * SIZE + x] = tool === 'erase' ? 0 : color;
+  function dab(spot) {
+    if (tool === 'fill') for (const one of cells(spot)) fill(one, color);
+    else for (const one of cells(spot)) put(one, tool === 'erase' ? 0 : color);
   }
 
-  function begin(at) {
+  function begin(spot) {
     if (tool === 'pick') {
-      const found = icon().pixels[at[1] * SIZE + at[0]];
+      const found = at(spot);
       if (found) color = found;
       tool = found ? 'pen' : 'erase';
       show();
       return;
     }
     before();
-    dab(at);
-    last = tool === 'fill' ? null : at;
+    dab(spot);
+    last = tool === 'fill' ? null : spot;
     changed();
   }
 
@@ -78,7 +86,7 @@ export function createPainter({ icon, aura, before, changed }) {
 
   const spotOf = (event) => {
     const box = easel.getBoundingClientRect();
-    return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height].map((n) => Math.min(SIZE - 1, Math.max(0, Math.floor(n * SIZE))));
+    return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height].map((n) => Math.min(size() - 1, Math.max(0, Math.floor(n * size()))));
   };
   easel.addEventListener('pointerdown', (event) => {
     if (event.button) return;
@@ -93,11 +101,11 @@ export function createPainter({ icon, aura, before, changed }) {
   easel.addEventListener('keydown', (event) => {
     if (!MOVES[event.key] && event.key !== ' ') return;
     event.preventDefault();
-    cursor ??= [16, 16];
+    cursor ??= [size() / 2, size() / 2];
     if (event.key === ' ') {
       begin(cursor);
       last = null;
-    } else cursor = cursor.map((n, i) => Math.min(SIZE - 1, Math.max(0, n + MOVES[event.key][i])));
+    } else cursor = cursor.map((n, i) => Math.min(size() - 1, Math.max(0, n + MOVES[event.key][i])));
     $('spot').textContent = `Column ${cursor[0] + 1}, row ${cursor[1] + 1}`;
     show();
   });
@@ -109,6 +117,27 @@ export function createPainter({ icon, aura, before, changed }) {
     button.addEventListener('click', () => { tool = key; show(); });
     return button;
   }));
+  for (const button of $('sizes').children) {
+    button.addEventListener('click', () => {
+      const wanted = Number(button.dataset.size);
+      if (wanted === size()) return;
+      before();
+      design().size = wanted;
+      cursor = null;
+      if (wanted === 16 && icon().pixels.some(Boolean)) {
+        icon().pixels = halve(icon().pixels);
+        toast('Your icon is 16x16 now. Undo brings the small details back.');
+      }
+      changed();
+    });
+  }
+  $('shadow').addEventListener('change', () => show());
+  $('stamp').addEventListener('click', () => {
+    const figure = shadow(size());
+    before();
+    icon().pixels.forEach((p, i, all) => { all[i] = p || figure[i]; });
+    changed();
+  });
   $('swatches').append(...icon().colors.map((_, i) => {
     const button = el('button', undefined, { type: 'button' });
     button.setAttribute('aria-label', `Colour ${i + 1}`);
@@ -133,17 +162,25 @@ export function createPainter({ icon, aura, before, changed }) {
 
   function show() {
     const now = icon();
-    paint.fillStyle = aura();
+    const cell = easel.width / size();
+    paint.fillStyle = design().aura;
     paint.fillRect(0, 0, easel.width, easel.height);
-    // Small dots mark the empty pixels.
+    if ($('shadow').checked) {
+      const pixel = easel.width / SIZE;
+      shadow(size()).forEach((p, i) => {
+        paint.fillStyle = `rgb(36 44 84 / ${DARKNESS[p] ?? 0})`;
+        if (p) paint.fillRect((i % SIZE) * pixel, Math.floor(i / SIZE) * pixel, pixel, pixel);
+      });
+    }
+    // Small dots mark the empty squares. The painting covers the others.
     paint.fillStyle = 'rgb(255 255 255 / 0.8)';
-    now.pixels.forEach((p, i) => { if (!p) paint.fillRect((i % SIZE) * cell + cell / 2 - 2, Math.floor(i / SIZE) * cell + cell / 2 - 2, 4, 4); });
+    for (let y = 0; y < size(); y += 1) for (let x = 0; x < size(); x += 1) paint.fillRect((x + 0.5) * cell - 2, (y + 0.5) * cell - 2, 4, 4);
     drawIcon(small, now);
     paint.imageSmoothingEnabled = false;
     paint.drawImage(small, 0, 0, easel.width, easel.height);
     if ($('grid').checked) {
-      for (let i = 1; i < SIZE; i += 1) {
-        paint.fillStyle = i === SIZE / 2 ? 'rgb(58 63 75 / 0.55)' : `rgb(58 63 75 / ${i % 8 ? 0.1 : 0.28})`;
+      for (let i = 1; i < size(); i += 1) {
+        paint.fillStyle = i === size() / 2 ? 'rgb(58 63 75 / 0.55)' : `rgb(58 63 75 / ${i % (size() / 4) ? 0.1 : 0.28})`;
         paint.fillRect(i * cell, 0, 1, easel.height);
         paint.fillRect(0, i * cell, easel.width, 1);
       }
@@ -153,6 +190,9 @@ export function createPainter({ icon, aura, before, changed }) {
       paint.strokeStyle = '#3a3f4b';
       paint.strokeRect(cursor[0] * cell, cursor[1] * cell, cell, cell);
     }
+    easel.setAttribute('aria-label', `Icon painter, ${size()} by ${size()}. Move with the arrow keys and paint with the space bar.`);
+    for (const button of $('sizes').children) button.setAttribute('aria-pressed', Number(button.dataset.size) === size());
+    $('stamp').hidden = !$('shadow').checked;
     for (const button of $('tools').children) button.setAttribute('aria-pressed', button.dataset.tool === tool);
     [...$('swatches').children].forEach((button, i) => {
       button.style.setProperty('--color', now.colors[i]);

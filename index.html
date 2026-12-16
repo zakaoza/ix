@@ -73,8 +73,13 @@
 
         <section id="paint" class="card glass" hidden>
           <div class="head"><h2>Paint</h2><button id="clear" type="button">Clear</button></div>
+          <div class="bench">
+            <div id="sizes" class="chips" role="group" aria-label="Size"><button type="button" data-size="32">32x32</button><button type="button" data-size="16">16x16</button></div>
+            <label class="check"><input id="shadow" type="checkbox" checked> Shadow to trace</label>
+            <button id="stamp" type="button">Paint the shadow in</button>
+          </div>
           <div id="tools" class="chips" role="group" aria-label="Tools"></div>
-          <canvas id="easel" width="640" height="640" tabindex="0" role="application" aria-label="Icon painter, 32 by 32. Move with the arrow keys and paint with the space bar."></canvas>
+          <canvas id="easel" width="640" height="640" tabindex="0" role="application"></canvas>
           <p id="spot" class="sr" aria-live="polite"></p>
           <div id="swatches" role="group" aria-label="Colours"></div>
           <div class="colors">

@@ -2,6 +2,7 @@
 import { PARTS, TEMPLATES, TINTS, compose, surprise } from './parts.js';
 import { createPainter, drawIcon } from './painter.js';
 import { COLORS, SIZE, SelfError, TEXTS, TRAITS, describeTraits, fromCode, toCode } from './self.js';
+import { halve, sizeOf } from './shadows.js';
 import { $, el, toast } from './ui.js';
 
 const CLIENT_ID = '1582738647197949984';
@@ -11,10 +12,10 @@ $('invite').href = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&
 const LONG = ['story', 'voice', 'opening', 'answers'];
 const MAX_OWN = 24;
 
-const fromTemplate = ({ look, self }) => ({ ...self, traits: [...self.traits], look: { ...look }, icon: compose(look) });
+const fromTemplate = ({ look, self }) => ({ ...self, traits: [...self.traits], look: { ...look }, size: 32, icon: compose(look) });
 const blank = () => ({
   ...Object.fromEntries(Object.keys(TEXTS).map((key) => [key, ''])),
-  traits: [2, 2, 2, 2], aura: '#dfe8fa', look: null,
+  traits: [2, 2, 2, 2], aura: '#dfe8fa', look: null, size: 32,
   icon: { colors: compose(TEMPLATES[0].look).colors, pixels: new Uint8Array(SIZE * SIZE) },
 });
 const copyOf = (state) => structuredClone(state);
@@ -31,7 +32,7 @@ function lastDraft() {
   const saved = recall('ix-draft');
   const { colors, pixels } = saved?.icon ?? {};
   if (colors?.length !== COLORS || pixels?.length !== SIZE * SIZE || saved.traits?.length !== TRAITS.length) return null;
-  return { ...blank(), ...saved, icon: { colors, pixels: Uint8Array.from(pixels) } };
+  return { ...blank(), ...saved, size: saved.size === 16 ? 16 : 32, icon: { colors, pixels: Uint8Array.from(pixels) } };
 }
 
 let now = lastDraft() ?? fromTemplate(TEMPLATES[0]);
@@ -76,11 +77,15 @@ function openTab(name) {
 $('tabs').addEventListener('click', (event) => { if (event.target.dataset.tab) openTab(event.target.dataset.tab); });
 
 /* Look */
+function dress(look) {
+  now.look = look;
+  now.icon = compose(look);
+  if (now.size === 16) now.icon.pixels = halve(now.icon.pixels);
+}
 const restyle = (change) => {
   const look = { ...(now.look ?? TEMPLATES[0].look), ...change };
   before();
-  now.look = look;
-  now.icon = compose(look);
+  dress(look);
   changed();
 };
 $('surprise').addEventListener('click', () => restyle(surprise()));
@@ -112,8 +117,7 @@ function live(input, set) {
 }
 const tints = Object.entries(TINTS).map(([key, label]) => {
   const input = live(el('input', undefined, { type: 'color' }), (value) => {
-    now.look = { ...(now.look ?? TEMPLATES[0].look), [key]: value };
-    now.icon = compose(now.look);
+    dress({ ...(now.look ?? TEMPLATES[0].look), [key]: value });
   });
   const row = el('label', label);
   row.append(input);
@@ -148,7 +152,7 @@ const traits = TRAITS.map(([low, high], i) => {
 });
 live($('aura'), (value) => { now.aura = value; });
 
-const painter = createPainter({ icon: () => now.icon, aura: () => now.aura, before, changed: () => changed() });
+const painter = createPainter({ design: () => now, before, changed: () => changed() });
 
 /* Showing it all */
 let saving;
@@ -195,13 +199,14 @@ $('template-list').append(
   tile(blank(), 'Paint everything yourself', () => { replace(blank()); openTab('paint'); toast('An empty canvas. Undo brings back what you had.'); }),
 );
 
+const opened = (self) => copyOf({ ...self, look: null, size: sizeOf(self.icon.pixels) });
 const ownCodes = () => (Array.isArray(recall('ix-own')) ? recall('ix-own') : []).filter((code) => typeof code === 'string');
 async function showOwn() {
   const tiles = [];
   for (const code of ownCodes()) {
     try {
       const self = await fromCode(code);
-      const item = tile(self, self.title, use(() => copyOf({ ...self, look: null }), `${self.name} is open. Undo brings back what you had.`));
+      const item = tile(self, self.title, use(() => opened(self), `${self.name} is open. Undo brings back what you had.`));
       const drop = el('button', '×', { type: 'button', className: 'drop' });
       drop.setAttribute('aria-label', `Remove ${self.name} from my templates`);
       drop.addEventListener('click', () => { remember('ix-own', ownCodes().filter((c) => c !== code)); showOwn(); });
@@ -245,7 +250,7 @@ $('keep').addEventListener('click', () => attempt(async () => {
 
 async function open(code) {
   const self = await fromCode(code);
-  replace({ ...self, look: null });
+  replace(opened(self));
   toast(`${self.name} is open. Undo brings back what you had.`);
 }
 $('open').addEventListener('submit', (event) => {
