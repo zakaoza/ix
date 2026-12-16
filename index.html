@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Design an angelic self, paint its icon, and let it talk in your Discord server.">
   <title>IX, make a self that talks</title>
@@ -22,7 +22,8 @@
     <span>IX</span>
     <div class="buttons">
       <button id="theme" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i>Dark</button>
-      <a id="invite" class="button" target="_blank" rel="noopener">Add IX to Discord</a>
+      <button id="login" class="strong" type="button">Log in with Discord</button>
+      <button id="logout" type="button" hidden>Log out</button>
     </div>
   </header>
 
@@ -112,24 +113,80 @@
     </div>
 
     <section id="finish" class="card glass">
-      <h2>Bring it to life</h2>
-      <ol>
-        <li>Press <b>Copy my code</b>.</li>
-        <li>In Discord, type <b>/self new</b> and press <b>Paste my code</b>.</li>
-        <li>Say hello with <b>/talk</b>, or let two selves meet with <b>/meet</b>.</li>
-        <li>Want it to answer when somebody pings you? Type <b>/answer on</b>.</li>
-      </ol>
-      <div class="buttons">
-        <button id="copy" class="strong" type="button">Copy my code</button>
-        <button id="keep" type="button">Keep as my template</button>
-        <button id="share" type="button">Copy a link to share it</button>
+      <h2>Bring it to Discord</h2>
+      <div id="outside">
+        <p>Log in, choose your server, and IX does the rest. You do not need any commands.</p>
+        <button id="login-here" class="strong" type="button">Log in with Discord</button>
       </div>
-      <form id="open">
-        <label for="code">Have a code already? Open it here to change it.</label>
-        <textarea id="code" rows="2" maxlength="8000" spellcheck="false" autocomplete="off" placeholder="IX1."></textarea>
-        <button type="submit">Open a code</button>
+      <div id="inside" hidden>
+        <p id="nowhere" hidden>IX is not in any of your servers yet. Add it first, then reload this page.</p>
+        <div id="at-home" hidden>
+          <label for="server">Server</label>
+          <select id="server"></select>
+          <div class="buttons">
+            <button id="send" class="strong" type="button">Send to Discord</button>
+          </div>
+          <p class="note">The same name changes the one you have. A new name makes another one, up to 3.</p>
+          <p id="pending" hidden>Your new icon is waiting for a moderator. It appears here when it is approved.</p>
+          <h3 id="mine-title"></h3>
+          <ul id="mine" class="shelf"></ul>
+        </div>
+        <p id="link-state" role="status"></p>
+        <button id="retry" type="button" hidden>Try again</button>
+      </div>
+      <div class="buttons more">
+        <a id="invite" class="button" target="_blank" rel="noopener">Add IX to a server</a>
+        <button id="keep" type="button">Keep as my template</button>
+      </div>
+      <details>
+        <summary>Use a code or a link instead</summary>
+        <div class="buttons">
+          <button id="copy" type="button">Copy my code</button>
+          <button id="share" type="button">Copy a link to share it</button>
+        </div>
+        <form id="open">
+          <label for="code">Have a code already? Open it here to change it.</label>
+          <textarea id="code" rows="2" maxlength="8000" spellcheck="false" autocomplete="off" placeholder="IX1."></textarea>
+          <button type="submit">Open a code</button>
+        </form>
+      </details>
+      <p class="note">Do not put real names, addresses or secrets in your design: everybody in the server can talk to your self.</p>
+    </section>
+
+    <section id="auto" class="card glass" hidden>
+      <h2 id="auto-title">Auto reply</h2>
+      <p id="auto-first">Send a self to this server first. Then it can answer for you here.</p>
+      <form id="auto-form">
+        <label class="check"><input id="auto-on" type="checkbox"> Answer for me when somebody pings me</label>
+        <div id="auto-fields">
+          <label for="auto-self">Who answers</label>
+          <select id="auto-self"></select>
+          <label for="auto-say">What it says. Put | between lines and it picks one each time.</label>
+          <input id="auto-say" maxlength="200" autocomplete="off" placeholder="Yes? | Hm? | I am here">
+          <label for="auto-names">It also answers to these names. Put commas between them, or leave it empty.</label>
+          <input id="auto-names" maxlength="170" autocomplete="off">
+          <p id="auto-unread" class="note">Pings work now. Names start working when the owner of IX switches on Message Content Intent.</p>
+          <label class="check"><input id="auto-away" type="checkbox"> Only when I have been quiet for 5 minutes</label>
+          <label class="check"><input id="auto-ai" type="checkbox"> Make up a fitting answer with AI</label>
+        </div>
+        <button class="strong" type="submit">Save auto reply</button>
       </form>
-      <p class="note">Your design stays in this browser until you copy it. Do not put real names, addresses or secrets in it: everybody in the server can talk to your self.</p>
+    </section>
+
+    <section id="check" class="card glass" hidden>
+      <h2>New icon to check</h2>
+      <div class="checking">
+        <canvas id="check-icon" width="32" height="32" role="img" aria-label="The icon that is waiting"></canvas>
+        <div>
+          <h3 id="check-name"></h3>
+          <p id="check-by" class="note"></p>
+          <dl id="check-facts"></dl>
+          <div class="buttons">
+            <button id="approve" class="strong" type="button">Approve</button>
+            <button id="reject" type="button">Reject</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 

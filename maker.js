@@ -1,13 +1,10 @@
 // The design page. Everything that is being made lives in `now`, so one undo covers all of it.
+import { createAccount } from './account.js';
 import { PARTS, TEMPLATES, TINTS, compose, surprise } from './parts.js';
 import { createPainter, drawIcon } from './painter.js';
 import { COLORS, SIZE, SelfError, TEXTS, TRAITS, describeTraits, fromCode, toCode } from './self.js';
 import { halve, sizeOf } from './shadows.js';
 import { $, el, toast } from './ui.js';
-
-const CLIENT_ID = '1582738647197949984';
-const PERMISSIONS = '536890368'; // View Channels, Send Messages, Embed Links, Manage Webhooks
-$('invite').href = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&scope=bot+applications.commands&permissions=${PERMISSIONS}`;
 
 const LONG = ['story', 'voice', 'opening', 'answers'];
 const MAX_OWN = 24;
@@ -138,7 +135,7 @@ const fields = Object.entries(TEXTS).map(([key, { label, max }]) => {
   const input = live(el(LONG.includes(key) ? 'textarea' : 'input', undefined, { id: `f-${key}`, maxLength: max, autocomplete: 'off', placeholder: HINTS[key] ?? '' }), (value) => { now[key] = value; });
   if (key === 'story') input.rows = 4;
   box.append(name, input);
-  if (key === 'answers') box.append(el('p', 'Your self can say this for you when you are pinged. Put | between lines and it picks one each time. Switch it on in Discord with /answer on.', { className: 'note' }));
+  if (key === 'answers') box.append(el('p', 'Your self can say this for you when you are pinged. Put | between lines and it picks one each time. Switch it on below, under Auto reply.', { className: 'note' }));
   $('fields').append(box);
   return { key, input, left, max };
 });
@@ -155,6 +152,7 @@ live($('aura'), (value) => { now.aura = value; });
 const painter = createPainter({ design: () => now, before, changed: () => changed() });
 
 /* Showing it all */
+let account;
 let saving;
 function changed() {
   drawIcon($('portrait'), now.icon);
@@ -176,6 +174,7 @@ function changed() {
   $('undo').disabled = !past.length;
   $('redo').disabled = !future.length;
   painter.show();
+  account?.refresh();
   clearTimeout(saving);
   saving = setTimeout(save, 400);
 }
@@ -273,3 +272,11 @@ openTab('look');
 changed();
 showOwn();
 openLink();
+account = createAccount({
+  design: () => now,
+  tile,
+  open: (code) => attempt(async () => {
+    await open(code);
+    $('workshop').scrollIntoView({ behavior: 'smooth' });
+  }),
+});

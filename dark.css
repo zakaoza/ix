@@ -37,7 +37,7 @@
 [data-theme="dark"] .orb::after { background: linear-gradient(rgb(255 255 255 / 0.4), transparent); }
 [data-theme="dark"] #chat { background: rgb(10 14 26 / 0.55); }
 
-[data-theme="dark"] :is(input, textarea) { background-color: rgb(10 14 26 / 0.6); }
+[data-theme="dark"] :is(input, select, textarea) { background-color: rgb(10 14 26 / 0.6); }
 [data-theme="dark"] input[type="range"] { background: none; }
 [data-theme="dark"] :is(input[type="range"], .check input) { accent-color: #b4c5f2; }
 [data-theme="dark"] ::placeholder { color: #98a2bd; opacity: 1; }
@@ -57,5 +57,5 @@
 @media (max-width: 420px) {
   #bar { padding-inline: 16px; gap: 10px; }
   #bar .buttons { gap: 8px; flex-wrap: nowrap; }
-  #invite { padding-inline: 14px; }
+  #login, #logout { padding-inline: 14px; }
 }

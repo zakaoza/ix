@@ -70,10 +70,32 @@ input[type="color"] { width: 44px; height: 44px; padding: 4px; cursor: pointer; 
 input[type="range"] { height: 44px; padding: 0; border: 0; background: none; accent-color: #64749f; }
 
 #finish { margin-top: 56px; }
-#finish ol { margin: 0 0 24px 1.2em; list-style: decimal; }
-#finish li { padding: 4px 0; }
-#open { margin: 36px 0 24px; }
+#auto, #check { margin-top: 28px; }
+#finish h3 { margin: 32px 0 12px; }
+h3 { margin: 0; font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+#outside p { margin-bottom: 20px; }
+#server { max-width: 420px; margin-bottom: 16px; }
+#at-home .note { margin-top: 12px; }
+#pending { margin-top: 16px; }
+#link-state { margin-top: 16px; color: var(--quiet); }
+#link-state:empty { display: none; }
+#retry { margin-top: 12px; }
+.more { margin: 32px 0 20px; }
+details { margin-bottom: 20px; }
+summary { width: fit-content; padding: 8px 0; color: var(--quiet); cursor: pointer; }
+details .buttons { margin-top: 8px; }
+#open { margin: 24px 0 8px; }
 #open textarea { margin-bottom: 12px; }
+.shelf .drop.sure { width: auto; padding: 0 12px; border-radius: 16px; border-color: var(--alert); color: var(--alert); }
+#auto-fields { max-width: 560px; }
+#auto-fields > input, #auto-fields > select { margin-bottom: 18px; }
+#auto-fields .note { margin: -8px 0 18px; }
+.checking { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.checking > div { flex: 1 1 280px; min-width: 0; }
+#check-icon { flex: none; width: 192px; height: 192px; border-radius: 28px; box-shadow: 0 0 0 1px var(--edge); }
+#check-facts { margin: 16px 0 24px; }
+#check-facts dt { color: var(--quiet); font-size: 0.9rem; }
+#check-facts dd { margin-bottom: 10px; overflow-wrap: anywhere; }
 
 @media (max-width: 940px) {
   #workshop { grid-template-columns: minmax(0, 1fr); }
