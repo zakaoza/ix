@@ -1,0 +1,61 @@
+/* The switch in the top bar */
+#theme { display: flex; align-items: center; gap: 10px; padding: 9px 18px 9px 12px; }
+#theme i { position: relative; width: 40px; height: 22px; border-radius: 11px; background: #7483ad; transition: background 0.2s; }
+#theme i::before { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(20 26 48 / 0.5); transition: translate 0.2s; }
+[data-theme="dark"] #theme i::before { translate: 18px 0; }
+
+/* The same heaven at night: deep blue glass, and ornaments that glow white */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --white: #0a0d17;
+  --ink: #eef1fb;
+  --quiet: #aeb7cf;
+  --line: rgb(200 212 245 / 0.16);
+  --edge: #6f7a99;
+  --lift: drop-shadow(0 0 1px rgb(214 225 255 / 0.9)) drop-shadow(0 0 5px rgb(150 178 255 / 0.5));
+  --alert: #ff9ca8;
+}
+[data-theme="dark"] #sky i:nth-child(1) { background: radial-gradient(closest-side, #1b2547, transparent); }
+[data-theme="dark"] #sky i:nth-child(2) { background: radial-gradient(closest-side, #16223f, transparent); }
+[data-theme="dark"] #sky i:nth-child(3) { background: radial-gradient(closest-side, #271d3c, transparent); }
+[data-theme="dark"] .vane { fill: rgb(206 219 255 / 0.2); stroke: rgb(214 225 255 / 0.65); }
+[data-theme="dark"] .quill { stroke: rgb(255 255 255 / 0.6); }
+[data-theme="dark"] .wing { filter: drop-shadow(0 0 8px rgb(150 178 255 / 0.4)); }
+[data-theme="dark"] h1::after, [data-theme="dark"] .card::after { opacity: 0.85; filter: drop-shadow(0 0 4px rgb(150 178 255 / 0.6)); }
+
+[data-theme="dark"] .glass {
+  background:
+    radial-gradient(260px circle at var(--mx, 24%) var(--my, 0%), rgb(176 198 255 / 0.16), transparent 70%),
+    linear-gradient(145deg, rgb(150 172 230 / 0.16), rgb(90 108 160 / 0.07) 45%, rgb(150 172 230 / 0.12));
+  box-shadow:
+    inset 0 0 0 1px rgb(206 219 255 / 0.2),
+    inset 2px 3px 5px rgb(214 225 255 / 0.12),
+    inset -3px -5px 12px rgb(5 8 18 / 0.35),
+    0 24px 60px -24px rgb(0 0 0 / 0.8);
+}
+[data-theme="dark"] #preview .orb { background-color: color-mix(in srgb, var(--aura) 22%, transparent); }
+[data-theme="dark"] .orb::after { background: linear-gradient(rgb(255 255 255 / 0.4), transparent); }
+[data-theme="dark"] #chat { background: rgb(10 14 26 / 0.55); }
+
+[data-theme="dark"] :is(input, textarea) { background-color: rgb(10 14 26 / 0.6); }
+[data-theme="dark"] input[type="range"] { background: none; }
+[data-theme="dark"] :is(input[type="range"], .check input) { accent-color: #b4c5f2; }
+[data-theme="dark"] ::placeholder { color: #98a2bd; opacity: 1; }
+
+[data-theme="dark"] :is(button, .button) {
+  background: linear-gradient(rgb(170 190 245 / 0.2), rgb(110 130 190 / 0.12));
+  border-color: #56617f;
+  box-shadow: inset 0 1px 1px rgb(214 225 255 / 0.3), inset 0 -4px 8px rgb(5 8 18 / 0.3), 0 8px 18px -8px rgb(0 0 0 / 0.8);
+}
+[data-theme="dark"] :is(button, .button)::before { background: linear-gradient(105deg, transparent 35%, rgb(214 225 255 / 0.3) 50%, transparent 65%); }
+[data-theme="dark"] :is(button, .button):hover { border-color: #b4c5f2; }
+[data-theme="dark"] :is(.strong, #tabs [aria-pressed="true"], .chips [aria-pressed="true"]) { background: linear-gradient(#f4f7ff, #bccbf3); border-color: #f4f7ff; color: #1a2038; }
+[data-theme="dark"] #swatches button { background: var(--color); border-color: #8d98b8; box-shadow: none; }
+[data-theme="dark"] #toast { background: rgb(24 31 54 / 0.97); border-color: #6f7a99; box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.8); }
+[data-theme="dark"] #toast.bad { border-color: var(--alert); }
+
+@media (max-width: 420px) {
+  #bar { padding-inline: 16px; gap: 10px; }
+  #bar .buttons { gap: 8px; flex-wrap: nowrap; }
+  #invite { padding-inline: 14px; }
+}

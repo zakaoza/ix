@@ -3,164 +3,116 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://discord.com; img-src 'self' https://cdn.discordapp.com data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="IX is an angelic pet that a whole Discord server raises together.">
-  <title>IX, a pet for your Discord server</title>
+  <meta name="description" content="Design an angelic self, paint its icon, and let it talk in your Discord server.">
+  <title>IX, make a self that talks</title>
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="maker.css">
+  <link rel="stylesheet" href="dark.css">
+  <script src="theme.js"></script>
   <script type="module" src="ornaments.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="maker.js"></script>
 </head>
 <body>
   <div id="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <header id="bar">
     <span>IX</span>
-    <p id="account" hidden><img id="face" alt="" width="32" height="32"> <span id="who"></span> <button id="logout" class="plain" type="button">Log out</button></p>
+    <div class="buttons">
+      <button id="theme" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i>Dark</button>
+      <a id="invite" class="button" target="_blank" rel="noopener">Add IX to Discord</a>
+    </div>
   </header>
 
   <main>
-    <section id="hero">
-      <div class="nest"><div class="orb glass"><canvas class="pet" data-sprite="baby" role="img" aria-label="A small round pet smiling under a halo"></canvas></div></div>
-      <h1 id="title">IX</h1>
-      <p id="lead">A small angelic pet that your whole Discord server raises together.</p>
-      <div id="welcome">
-        <button id="login" class="strong" type="button">Log in with Discord</button>
-        <p class="note">IX sees your name, picture and server list. They stay in this browser tab.</p>
+    <section id="intro">
+      <h1>Make another you</h1>
+      <p>Design an angel, give it a personality, and it talks by itself in your Discord server.</p>
+    </section>
+
+    <section id="templates">
+      <h2>Start from a template</h2>
+      <ul id="template-list" class="shelf"></ul>
+      <div id="own" hidden>
+        <h2>My templates</h2>
+        <ul id="own-list" class="shelf"></ul>
       </div>
     </section>
 
-    <section id="admin" hidden>
-      <div id="admin-bar">
-        <p id="line" role="status"><i></i><span id="line-text"></span></p>
-        <button id="forget" class="plain" type="button">Remove from this browser</button>
-      </div>
-
-      <div id="connecting">
-        <h1>Admin</h1>
-        <p id="connecting-text" class="note"></p>
-        <button id="retry" class="strong" type="button" hidden>Try again</button>
-      </div>
-      <p id="homeless" class="note" hidden>IX is not in any server yet. Add it to one below.</p>
-
-      <div id="controls" hidden>
-        <div id="stage">
-          <label class="server"><span class="sr">Server</span><select id="guild"></select></label>
-          <div class="nest"><div class="orb glass"><canvas id="pet" class="pet" role="img"></canvas></div></div>
-          <h1 id="pet-name"></h1>
-          <p id="mood"></p>
-          <dl id="meters"></dl>
-          <p id="next"></p>
-          <div id="actions"></div>
+    <div id="workshop">
+      <aside id="preview" class="card glass" aria-label="Preview">
+        <div class="nest"><div class="orb glass"><canvas id="portrait" width="32" height="32" role="img" aria-label="Your icon"></canvas></div></div>
+        <p id="p-name"></p>
+        <p id="p-title"></p>
+        <p id="p-traits" class="note"></p>
+        <div id="chat">
+          <canvas id="avatar" width="32" height="32" aria-hidden="true"></canvas>
+          <div><b id="c-name"></b><p id="c-text"></p></div>
         </div>
-
-        <div id="columns">
-          <form id="say" class="card glass">
-            <h2>Speak</h2>
-            <label for="say-text">What should it say?</label>
-            <textarea id="say-text" rows="3" maxlength="500" required></textarea>
-            <button class="strong" type="submit">Say it in Discord</button>
-          </form>
-
-          <form id="settings" class="card glass">
-            <h2>Settings</h2>
-            <label for="set-name">Name</label>
-            <input id="set-name" maxlength="24" required autocomplete="off">
-            <label for="set-channel">Where it talks</label>
-            <select id="set-channel"></select>
-            <label for="set-speed">How fast it gets hungry</label>
-            <select id="set-speed">
-              <option value="0.5">Slow</option>
-              <option value="1">Normal</option>
-              <option value="2">Fast</option>
-              <option value="3">Very needy</option>
-            </select>
-            <label for="set-cooldown">Seconds each person waits between actions</label>
-            <input id="set-cooldown" type="number" min="0" max="3600" step="1" required>
-            <label class="check"><input id="set-chatty" type="checkbox"> Let it speak up by itself</label>
-            <button class="strong" type="submit">Save settings</button>
-          </form>
-
-          <form id="status" class="card glass">
-            <h2>Status</h2>
-            <label for="set-status">Shown under its name in every server</label>
-            <input id="set-status" maxlength="100" autocomplete="off" placeholder="Napping on a cloud">
-            <button class="strong" type="submit">Change status</button>
-          </form>
-
-          <section id="words" class="card glass">
-            <h2>Its own sayings</h2>
-            <p class="note">When it speaks up by itself, it sometimes picks one of these. They are used in every server.</p>
-            <form id="teach">
-              <label for="new-saying">Teach it a new one</label>
-              <input id="new-saying" maxlength="150" required autocomplete="off">
-              <button class="strong" type="submit">Teach it</button>
-            </form>
-            <ul id="sayings"></ul>
-          </section>
-
-          <section class="card glass">
-            <h2>Favourite humans</h2>
-            <ol id="top"></ol>
-          </section>
-
-          <section class="card glass">
-            <h2>Start over</h2>
-            <p class="note">For the server chosen at the top. Neither of these can be undone.</p>
-            <div id="endings">
-              <button id="reset" type="button">Swap it for a new egg</button>
-              <button id="leave" type="button">Leave this server</button>
-            </div>
-          </section>
-
-          <section id="admins" class="card glass" hidden>
-            <h2>Admins</h2>
-            <p class="note">Only you can see this. Admins can use every other control here, in every server. To add one, type <b>/ix-promote</b> in Discord and pick the person.</p>
-            <ul id="admin-list"></ul>
-          </section>
-
-          <section id="diary" class="card glass">
-            <h2>Diary</h2>
-            <ul id="log"></ul>
-          </section>
+        <div class="buttons">
+          <button id="undo" type="button">Undo</button>
+          <button id="redo" type="button">Redo</button>
         </div>
+      </aside>
+
+      <div id="desk">
+        <nav id="tabs" aria-label="What to change">
+          <button type="button" data-tab="look">Look</button>
+          <button type="button" data-tab="paint">Paint</button>
+          <button type="button" data-tab="character">Character</button>
+        </nav>
+
+        <section id="look" class="card glass">
+          <div class="head"><h2>Look</h2><button id="surprise" type="button">Surprise me</button></div>
+          <p class="note">Choosing a part draws the icon again, so do this before you paint. Undo brings a painting back.</p>
+          <div id="parts"></div>
+          <div id="tints" class="colors"></div>
+        </section>
+
+        <section id="paint" class="card glass" hidden>
+          <div class="head"><h2>Paint</h2><button id="clear" type="button">Clear</button></div>
+          <div id="tools" class="chips" role="group" aria-label="Tools"></div>
+          <canvas id="easel" width="640" height="640" tabindex="0" role="application" aria-label="Icon painter, 32 by 32. Move with the arrow keys and paint with the space bar."></canvas>
+          <p id="spot" class="sr" aria-live="polite"></p>
+          <div id="swatches" role="group" aria-label="Colours"></div>
+          <div class="colors">
+            <label>Change this colour <input id="recolor" type="color"></label>
+            <label class="check"><input id="mirror" type="checkbox"> Mirror</label>
+            <label class="check"><input id="grid" type="checkbox" checked> Grid</label>
+          </div>
+        </section>
+
+        <section id="character" class="card glass" hidden>
+          <h2>Character</h2>
+          <div id="fields"></div>
+          <h2>Personality</h2>
+          <div id="traits"></div>
+          <div class="colors"><label>Aura, the colour behind it <input id="aura" type="color"></label></div>
+        </section>
       </div>
-    </section>
+    </div>
 
-    <section id="servers" class="card glass" hidden>
-      <h2>Your servers</h2>
-      <p id="servers-text" class="note"></p>
-      <ul id="server-list"></ul>
-    </section>
-
-    <section id="growing">
-      <h2>It grows the way you treat it</h2>
-      <p class="note">Everyone starts with the same egg. What comes later depends on what your server does most.</p>
-      <ol id="early">
-        <li><canvas class="pet" data-sprite="egg"></canvas><b>Egg</b><span>Keep it warm</span></li>
-        <li><canvas class="pet" data-sprite="baby"></canvas><b>Hatchling</b><span>At 30 XP</span></li>
-        <li><canvas class="pet" data-sprite="kid"></canvas><b>Fluffball</b><span>At 150 XP</span></li>
+    <section id="finish" class="card glass">
+      <h2>Bring it to life</h2>
+      <ol>
+        <li>Press <b>Copy my code</b>.</li>
+        <li>In Discord, type <b>/self new</b> and press <b>Paste my code</b>.</li>
+        <li>Say hello with <b>/talk</b>, or let two selves meet with <b>/meet</b>.</li>
+        <li>Want it to answer when somebody pings you? Type <b>/answer on</b>.</li>
       </ol>
-      <ul id="forms">
-        <li><canvas class="pet" data-sprite="feed"></canvas><b>Chonk</b><span>Fed the most</span></li>
-        <li><canvas class="pet" data-sprite="play"></canvas><b>Gremlin</b><span>Played with the most</span></li>
-        <li><canvas class="pet" data-sprite="cuddle"></canvas><b>Snugglebun</b><span>Cuddled the most</span></li>
-        <li><canvas class="pet" data-sprite="nap" data-asleep></canvas><b>Snoozer</b><span>Tucked in the most</span></li>
-      </ul>
-    </section>
-
-    <section id="commands" class="card glass">
-      <h2>What to type in Discord</h2>
-      <dl>
-        <div><dt>/pet status</dt><dd>See how it is doing</dd></div>
-        <div><dt>/pet feed</dt><dd>Pizza, sushi, vegetables, cake or mystery soup</dd></div>
-        <div><dt>/pet play</dt><dd>Fetch, hide and seek, a dance battle or a staring contest</dd></div>
-        <div><dt>/pet cuddle</dt><dd>It will deny enjoying this</dd></div>
-        <div><dt>/pet nap</dt><dd>Tuck it in</dd></div>
-        <div><dt>/pet top</dt><dd>See its favourite humans</dd></div>
-      </dl>
+      <div class="buttons">
+        <button id="copy" class="strong" type="button">Copy my code</button>
+        <button id="keep" type="button">Keep as my template</button>
+        <button id="share" type="button">Copy a link to share it</button>
+      </div>
+      <form id="open">
+        <label for="code">Have a code already? Open it here to change it.</label>
+        <textarea id="code" rows="2" maxlength="8000" spellcheck="false" autocomplete="off" placeholder="IX1."></textarea>
+        <button type="submit">Open a code</button>
+      </form>
+      <p class="note">Your design stays in this browser until you copy it. Do not put real names, addresses or secrets in it: everybody in the server can talk to your self.</p>
     </section>
   </main>
 
