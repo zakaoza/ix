@@ -1,4 +1,5 @@
 // The painter for 32x32 and 16x16, and drawing icons everywhere else on the page.
+import { fillingZoom, loadPicture, pixelate, sample } from './photo.js';
 import { SIZE } from './self.js';
 import { DARKNESS, halve, shadow } from './shadows.js';
 import { $, el, toast } from './ui.js';
@@ -20,7 +21,7 @@ const TOOLS = { pen: 'Pen', big: 'Big brush', fill: 'Fill', erase: 'Eraser', pic
  * so codes and Discord need not know the difference. `before()` is called once before every change,
  * so it can be undone, and `changed()` after every stroke step.
  */
-export function createPainter({ design, before, changed }) {
+export function createPainter({ design, before: remember, changed }) {
   const icon = () => design().icon;
   const size = () => design().size;
   const easel = $('easel');
@@ -30,6 +31,13 @@ export function createPainter({ design, before, changed }) {
   let color = 1;
   let last = null; // The previous pixel of the stroke that is being drawn
   let cursor = null; // Only shown while the keyboard is used
+  let photo = null; // The picture that is being fitted, until something else is done
+
+  /** Painting on it means the picture is done. The sliders would wipe that painting out. */
+  function before() {
+    photo = null;
+    remember();
+  }
 
   const cells = ([x, y]) => {
     const list = tool === 'big' ? [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]] : [[x, y]];
@@ -121,6 +129,12 @@ export function createPainter({ design, before, changed }) {
     button.addEventListener('click', () => {
       const wanted = Number(button.dataset.size);
       if (wanted === size()) return;
+      if (fitting()) {
+        remember();
+        design().size = wanted;
+        fit();
+        return;
+      }
       before();
       design().size = wanted;
       cursor = null;
@@ -131,6 +145,57 @@ export function createPainter({ design, before, changed }) {
       changed();
     });
   }
+
+  /* A picture. The sliders work until you paint, undo or choose a template. */
+  const SLIDERS = { zoom: $('photo-zoom'), x: $('photo-x'), y: $('photo-y') };
+  const fitting = () => photo && photo.pixels === icon().pixels;
+  function fit() {
+    const view = Object.fromEntries(Object.entries(SLIDERS).map(([key, input]) => [key, input.value / 100]));
+    Object.assign(icon(), pixelate(sample(photo.picture, size(), view), size(), photo.spare));
+    photo.pixels = icon().pixels;
+    cursor = null;
+    changed();
+  }
+  async function usePicture(file) {
+    if (!file) return;
+    let picture;
+    try {
+      picture = await loadPicture(file);
+    } catch {
+      toast('This browser cannot open that file as a picture. Try a PNG or JPG.', true);
+      return;
+    }
+    remember();
+    photo = { picture, spare: [...icon().colors] };
+    SLIDERS.zoom.value = fillingZoom(picture) * 100;
+    SLIDERS.x.value = 50;
+    SLIDERS.y.value = 50;
+    fit();
+    toast('Your picture is an icon now. Fit it with the sliders, or paint on it. Undo brings back what you had.');
+  }
+  $('photo-pick').addEventListener('click', () => $('photo-file').click());
+  $('photo-file').addEventListener('change', (event) => {
+    usePicture(event.target.files[0]);
+    event.target.value = ''; // So the same picture can be chosen again
+  });
+  let sliding = false;
+  for (const input of Object.values(SLIDERS)) {
+    input.addEventListener('input', () => {
+      if (!sliding) remember();
+      sliding = true;
+      fit();
+    });
+    for (const end of ['change', 'blur']) input.addEventListener(end, () => { sliding = false; });
+  }
+  $('photo-done').addEventListener('click', () => { photo = null; show(); $('photo-pick').focus(); });
+  // Anywhere on the page, because a picture that misses would replace the page.
+  document.addEventListener('dragover', (event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); });
+  document.addEventListener('drop', (event) => {
+    if (!event.dataTransfer.files.length) return;
+    event.preventDefault();
+    if (!$('paint').hidden) usePicture(event.dataTransfer.files[0]);
+  });
+
   $('shadow').addEventListener('change', () => show());
   $('stamp').addEventListener('click', () => {
     const figure = shadow(size());
@@ -193,6 +258,7 @@ export function createPainter({ design, before, changed }) {
     easel.setAttribute('aria-label', `Icon painter, ${size()} by ${size()}. Move with the arrow keys and paint with the space bar.`);
     for (const button of $('sizes').children) button.setAttribute('aria-pressed', Number(button.dataset.size) === size());
     $('stamp').hidden = !$('shadow').checked;
+    $('photo').hidden = !fitting();
     for (const button of $('tools').children) button.setAttribute('aria-pressed', button.dataset.tool === tool);
     [...$('swatches').children].forEach((button, i) => {
       button.style.setProperty('--color', now.colors[i]);
