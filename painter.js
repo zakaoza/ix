@@ -122,6 +122,7 @@ export function createPainter({ design, before: remember, changed }) {
   $('tools').append(...Object.entries(TOOLS).map(([key, label]) => {
     const button = el('button', label, { type: 'button' });
     button.dataset.tool = key;
+    button.dataset.icon = { pen: 'feather', big: 'brush', fill: 'drop', erase: 'eraser', pick: 'pick' }[key];
     button.addEventListener('click', () => { tool = key; show(); });
     return button;
   }));

@@ -7,6 +7,11 @@ export function el(tag, text, props = {}) {
   return node;
 }
 
+/** Which small icon belongs to which text of a self. The icons are in icons.css. */
+export const TEXT_ICONS = {
+  name: 'tag', title: 'crown', story: 'book', likes: 'heart', dislikes: 'rain', avoid: 'moon', voice: 'bubble', catchphrase: 'star', opening: 'sunrise', answers: 'bell',
+};
+
 let toastTimer;
 export function toast(text, bad = false) {
   $('toast').textContent = text;

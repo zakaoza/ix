@@ -3,7 +3,7 @@ import { BOT } from './bot-key.js';
 import { createAsker } from './link.js';
 import { drawIcon } from './painter.js';
 import { SIZE, SelfError, TEXTS, describeTraits, fromCode, toCode } from './self.js';
-import { $, el, toast } from './ui.js';
+import { $, TEXT_ICONS, el, toast } from './ui.js';
 
 const CLIENT_ID = '1582738647197949984'; // IX's public ID. It is part of every invite link.
 const PERMISSIONS = '536890368'; // View Channels, Send Messages, Embed Links, Manage Webhooks
@@ -167,8 +167,12 @@ export function createAccount({ design, open, tile }) {
       drawIcon($('check-icon'), self.icon, self.aura);
       $('check-name').textContent = self.name;
       $('check-by').textContent = `By ${server.check.by}${server.check.change ? '. A change: the old one stays until you approve.' : ''}${server.check.count > 1 ? ` (${server.check.count} are waiting)` : ''}`;
-      const facts = [...Object.entries(TEXTS).filter(([key]) => key !== 'name').map(([key, { label }]) => [label, self[key]]), ['Personality', describeTraits(self.traits).join(', ')]];
-      $('check-facts').replaceChildren(...facts.filter(([, value]) => value).flatMap(([label, value]) => [el('dt', label), el('dd', value)]));
+      const facts = [...Object.entries(TEXTS).filter(([key]) => key !== 'name').map(([key, { label }]) => [label, self[key], TEXT_ICONS[key]]), ['Personality', describeTraits(self.traits).join(', '), 'sparkle']];
+      $('check-facts').replaceChildren(...facts.filter(([, value]) => value).flatMap(([label, value, icon]) => {
+        const term = el('dt', label);
+        term.dataset.icon = icon;
+        return [term, el('dd', value)];
+      }));
     }
   }
   const showAuto = () => { $('auto-fields').hidden = !$('auto-on').checked; };

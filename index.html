@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="maker.css">
   <link rel="stylesheet" href="dark.css">
+  <link rel="stylesheet" href="icons.css">
   <script src="theme.js"></script>
   <script type="module" src="ornaments.js"></script>
   <script type="module" src="maker.js"></script>
@@ -19,11 +20,11 @@
   <div id="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <header id="bar">
-    <span>IX</span>
+    <span data-icon="halo">IX</span>
     <div class="buttons">
       <button id="theme" type="button" role="switch" aria-checked="false"><i aria-hidden="true"></i>Dark</button>
-      <button id="login" class="strong" type="button">Log in with Discord</button>
-      <button id="logout" type="button" hidden>Log out</button>
+      <button id="login" data-icon="wings" class="strong" type="button">Log in with Discord</button>
+      <button id="logout" data-icon="out" type="button" hidden>Log out</button>
     </div>
   </header>
 
@@ -34,10 +35,10 @@
     </section>
 
     <section id="templates">
-      <h2>Start from a template</h2>
+      <h2 data-icon="cloud">Start from a template</h2>
       <ul id="template-list" class="shelf"></ul>
       <div id="own" hidden>
-        <h2>My templates</h2>
+        <h2 data-icon="heart">My templates</h2>
         <ul id="own-list" class="shelf"></ul>
       </div>
     </section>
@@ -53,43 +54,43 @@
           <div><b id="c-name"></b><p id="c-text"></p></div>
         </div>
         <div class="buttons">
-          <button id="undo" type="button">Undo</button>
-          <button id="redo" type="button">Redo</button>
+          <button id="undo" data-icon="undo" type="button">Undo</button>
+          <button id="redo" data-icon="redo" type="button">Redo</button>
         </div>
       </aside>
 
       <div id="desk">
         <nav id="tabs" aria-label="What to change">
-          <button type="button" data-tab="look">Look</button>
-          <button type="button" data-tab="paint">Paint</button>
-          <button type="button" data-tab="character">Character</button>
+          <button type="button" data-tab="look" data-icon="sparkle">Look</button>
+          <button type="button" data-tab="paint" data-icon="brush">Paint</button>
+          <button type="button" data-tab="character" data-icon="angel">Character</button>
         </nav>
 
         <section id="look" class="card glass">
-          <div class="head"><h2>Look</h2><button id="surprise" type="button">Surprise me</button></div>
+          <div class="head"><h2 data-icon="sparkle">Look</h2><button id="surprise" data-icon="wand" type="button">Surprise me</button></div>
           <p class="note">Choosing a part draws the icon again, so do this before you paint. Undo brings a painting back.</p>
           <div id="parts"></div>
           <div id="tints" class="colors"></div>
         </section>
 
         <section id="paint" class="card glass" hidden>
-          <div class="head"><h2>Paint</h2><button id="clear" type="button">Clear</button></div>
+          <div class="head"><h2 data-icon="brush">Paint</h2><button id="clear" data-icon="wind" type="button">Clear</button></div>
           <div class="bench">
             <div id="sizes" class="chips" role="group" aria-label="Size"><button type="button" data-size="32">32x32</button><button type="button" data-size="16">16x16</button></div>
             <label class="check"><input id="shadow" type="checkbox" checked> Shadow to trace</label>
-            <button id="stamp" type="button">Paint the shadow in</button>
+            <button id="stamp" data-icon="angel" type="button">Paint the shadow in</button>
           </div>
           <div class="bench">
-            <button id="photo-pick" type="button">Use a picture</button>
+            <button id="photo-pick" data-icon="picture" type="button">Use a picture</button>
             <input id="photo-file" type="file" accept="image/*" hidden>
             <p class="note">Choose one or drop it here. It stays on your device: only the small icon is used.</p>
           </div>
           <fieldset id="photo" hidden>
-            <legend>Fit your picture</legend>
+            <legend data-icon="picture">Fit your picture</legend>
             <label>Zoom <input id="photo-zoom" type="range" min="0" max="100" step="any"></label>
             <label>Left and right <input id="photo-x" type="range" min="0" max="100" step="any"></label>
             <label>Up and down <input id="photo-y" type="range" min="0" max="100" step="any"></label>
-            <button id="photo-done" type="button">Done</button>
+            <button id="photo-done" data-icon="check" type="button">Done</button>
           </fieldset>
           <div id="tools" class="chips" role="group" aria-label="Tools"></div>
           <canvas id="easel" width="640" height="640" tabindex="0" role="application"></canvas>
@@ -97,15 +98,15 @@
           <div id="swatches" role="group" aria-label="Colours"></div>
           <div class="colors">
             <label>Change this colour <input id="recolor" type="color"></label>
-            <label class="check"><input id="mirror" type="checkbox"> Mirror</label>
-            <label class="check"><input id="grid" type="checkbox" checked> Grid</label>
+            <label class="check" data-icon="mirror"><input id="mirror" type="checkbox"> Mirror</label>
+            <label class="check" data-icon="grid"><input id="grid" type="checkbox" checked> Grid</label>
           </div>
         </section>
 
         <section id="character" class="card glass" hidden>
-          <h2>Character</h2>
+          <h2 data-icon="angel">Character</h2>
           <div id="fields"></div>
-          <h2>Personality</h2>
+          <h2 data-icon="star">Personality</h2>
           <div id="traits"></div>
           <div class="colors"><label>Aura, the colour behind it <input id="aura" type="color"></label></div>
         </section>
@@ -113,68 +114,68 @@
     </div>
 
     <section id="finish" class="card glass">
-      <h2>Bring it to Discord</h2>
+      <h2 data-icon="wings">Bring it to Discord</h2>
       <div id="outside">
         <p>Log in, choose your server, and IX does the rest. You do not need any commands.</p>
-        <button id="login-here" class="strong" type="button">Log in with Discord</button>
+        <button id="login-here" data-icon="wings" class="strong" type="button">Log in with Discord</button>
       </div>
       <div id="inside" hidden>
-        <p id="nowhere" hidden>IX is not in any of your servers yet. Add it first, then reload this page.</p>
+        <p id="nowhere" data-icon="cloud" hidden>IX is not in any of your servers yet. Add it first, then reload this page.</p>
         <div id="at-home" hidden>
-          <label for="server">Server</label>
+          <label for="server" data-icon="cloud">Server</label>
           <select id="server"></select>
           <div class="buttons">
-            <button id="send" class="strong" type="button">Send to Discord</button>
+            <button id="send" data-icon="send" class="strong" type="button">Send to Discord</button>
           </div>
           <p class="note">The same name changes the one you have. A new name makes another one, up to 3.</p>
-          <p id="pending" hidden>Your new icon is waiting for a moderator. It appears here when it is approved.</p>
-          <h3 id="mine-title"></h3>
+          <p id="pending" data-icon="feather" hidden>Your new icon is waiting for a moderator. It appears here when it is approved.</p>
+          <h3 id="mine-title" data-icon="cloud"></h3>
           <ul id="mine" class="shelf"></ul>
         </div>
         <p id="link-state" role="status"></p>
-        <button id="retry" type="button" hidden>Try again</button>
+        <button id="retry" data-icon="redo" type="button" hidden>Try again</button>
       </div>
       <div class="buttons more">
-        <a id="invite" class="button" target="_blank" rel="noopener">Add IX to a server</a>
-        <button id="keep" type="button">Keep as my template</button>
+        <a id="invite" data-icon="plus" class="button" target="_blank" rel="noopener">Add IX to a server</a>
+        <button id="keep" data-icon="heart" type="button">Keep as my template</button>
       </div>
       <details>
         <summary>Use a code or a link instead</summary>
         <div class="buttons">
-          <button id="copy" type="button">Copy my code</button>
-          <button id="share" type="button">Copy a link to share it</button>
+          <button id="copy" data-icon="copy" type="button">Copy my code</button>
+          <button id="share" data-icon="link" type="button">Copy a link to share it</button>
         </div>
         <form id="open">
-          <label for="code">Have a code already? Open it here to change it.</label>
+          <label for="code" data-icon="letter">Have a code already? Open it here to change it.</label>
           <textarea id="code" rows="2" maxlength="8000" spellcheck="false" autocomplete="off" placeholder="IX1."></textarea>
-          <button type="submit">Open a code</button>
+          <button type="submit" data-icon="letter">Open a code</button>
         </form>
       </details>
       <p class="note">Do not put real names, addresses or secrets in your design: everybody in the server can talk to your self.</p>
     </section>
 
     <section id="auto" class="card glass" hidden>
-      <h2 id="auto-title">Auto reply</h2>
+      <h2 id="auto-title" data-icon="bell">Auto reply</h2>
       <p id="auto-first">Send a self to this server first. Then it can answer for you here.</p>
       <form id="auto-form">
         <label class="check"><input id="auto-on" type="checkbox"> Answer for me when somebody pings me</label>
         <div id="auto-fields">
-          <label for="auto-self">Who answers</label>
+          <label for="auto-self" data-icon="angel">Who answers</label>
           <select id="auto-self"></select>
-          <label for="auto-say">What it says. Put | between lines and it picks one each time.</label>
+          <label for="auto-say" data-icon="bubble">What it says. Put | between lines and it picks one each time.</label>
           <input id="auto-say" maxlength="200" autocomplete="off" placeholder="Yes? | Hm? | I am here">
-          <label for="auto-names">It also answers to these names. Put commas between them, or leave it empty.</label>
+          <label for="auto-names" data-icon="tag">It also answers to these names. Put commas between them, or leave it empty.</label>
           <input id="auto-names" maxlength="170" autocomplete="off">
           <p id="auto-unread" class="note">Pings work now. Names start working when the owner of IX switches on Message Content Intent.</p>
           <label class="check"><input id="auto-away" type="checkbox"> Only when I have been quiet for 5 minutes</label>
           <label class="check"><input id="auto-ai" type="checkbox"> Make up a fitting answer with AI</label>
         </div>
-        <button class="strong" type="submit">Save auto reply</button>
+        <button class="strong" type="submit" data-icon="check">Save auto reply</button>
       </form>
     </section>
 
     <section id="check" class="card glass" hidden>
-      <h2>New icon to check</h2>
+      <h2 data-icon="eye">New icon to check</h2>
       <div class="checking">
         <canvas id="check-icon" width="32" height="32" role="img" aria-label="The icon that is waiting"></canvas>
         <div>
@@ -182,8 +183,8 @@
           <p id="check-by" class="note"></p>
           <dl id="check-facts"></dl>
           <div class="buttons">
-            <button id="approve" class="strong" type="button">Approve</button>
-            <button id="reject" type="button">Reject</button>
+            <button id="approve" data-icon="check" class="strong" type="button">Approve</button>
+            <button id="reject" data-icon="cross" type="button">Reject</button>
           </div>
         </div>
       </div>

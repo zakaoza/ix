@@ -4,7 +4,7 @@ import { PARTS, TEMPLATES, TINTS, compose, surprise } from './parts.js';
 import { createPainter, drawIcon } from './painter.js';
 import { COLORS, SIZE, SelfError, TEXTS, TRAITS, describeTraits, fromCode, toCode } from './self.js';
 import { halve, sizeOf } from './shadows.js';
-import { $, el, toast } from './ui.js';
+import { $, TEXT_ICONS, el, toast } from './ui.js';
 
 const LONG = ['story', 'voice', 'opening', 'answers'];
 const MAX_OWN = 24;
@@ -95,7 +95,9 @@ $('parts').append(...Object.entries(PARTS).map(([part, { label, options }]) => {
     button.addEventListener('click', () => restyle({ [part]: value }));
     return button;
   }));
-  group.append(el('legend', label), chips);
+  const legend = el('legend', label);
+  legend.dataset.icon = { hair: 'bow', eyes: 'eye', mouth: 'smile', halo: 'halo', wings: 'wings' }[part];
+  group.append(legend, chips);
   return group;
 }));
 
@@ -130,6 +132,7 @@ const HINTS = {
 const fields = Object.entries(TEXTS).map(([key, { label, max }]) => {
   const box = el('div', undefined, { className: LONG.includes(key) ? 'wide' : '' });
   const name = el('label', label, { htmlFor: `f-${key}` });
+  name.dataset.icon = TEXT_ICONS[key];
   const left = el('span');
   name.append(left);
   const input = live(el(LONG.includes(key) ? 'textarea' : 'input', undefined, { id: `f-${key}`, maxLength: max, autocomplete: 'off', placeholder: HINTS[key] ?? '' }), (value) => { now[key] = value; });
