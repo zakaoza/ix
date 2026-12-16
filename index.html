@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://discord.com; img-src 'self' https://cdn.discordapp.com data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="IX is an angelic pet that a whole Discord server raises together.">
+  <title>IX, a pet for your Discord server</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="ornaments.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header id="bar">
+    <span>IX</span>
+    <p id="account" hidden><img id="face" alt="" width="32" height="32"> <span id="who"></span> <button id="logout" class="plain" type="button">Log out</button></p>
+  </header>
+
+  <main>
+    <section id="hero">
+      <div class="nest"><div class="orb glass"><canvas class="pet" data-sprite="baby" role="img" aria-label="A small round pet smiling under a halo"></canvas></div></div>
+      <h1 id="title">IX</h1>
+      <p id="lead">A small angelic pet that your whole Discord server raises together.</p>
+      <div id="welcome">
+        <button id="login" class="strong" type="button">Log in with Discord</button>
+        <p class="note">IX sees your name, picture and server list. They stay in this browser tab.</p>
+      </div>
+    </section>
+
+    <section id="servers" class="card glass" hidden>
+      <h2>Your servers</h2>
+      <p id="servers-text" class="note"></p>
+      <ul id="server-list"></ul>
+    </section>
+
+    <section id="growing">
+      <h2>It grows the way you treat it</h2>
+      <p class="note">Everyone starts with the same egg. What comes later depends on what your server does most.</p>
+      <ol id="early">
+        <li><canvas class="pet" data-sprite="egg"></canvas><b>Egg</b><span>Keep it warm</span></li>
+        <li><canvas class="pet" data-sprite="baby"></canvas><b>Hatchling</b><span>At 30 XP</span></li>
+        <li><canvas class="pet" data-sprite="kid"></canvas><b>Fluffball</b><span>At 150 XP</span></li>
+      </ol>
+      <ul id="forms">
+        <li><canvas class="pet" data-sprite="feed"></canvas><b>Chonk</b><span>Fed the most</span></li>
+        <li><canvas class="pet" data-sprite="play"></canvas><b>Gremlin</b><span>Played with the most</span></li>
+        <li><canvas class="pet" data-sprite="cuddle"></canvas><b>Snugglebun</b><span>Cuddled the most</span></li>
+        <li><canvas class="pet" data-sprite="nap" data-asleep></canvas><b>Snoozer</b><span>Tucked in the most</span></li>
+      </ul>
+    </section>
+
+    <section id="commands" class="card glass">
+      <h2>What to type in Discord</h2>
+      <dl>
+        <div><dt>/pet status</dt><dd>See how it is doing</dd></div>
+        <div><dt>/pet feed</dt><dd>Pizza, sushi, vegetables, cake or mystery soup</dd></div>
+        <div><dt>/pet play</dt><dd>Fetch, hide and seek, a dance battle or a staring contest</dd></div>
+        <div><dt>/pet cuddle</dt><dd>It will deny enjoying this</dd></div>
+        <div><dt>/pet nap</dt><dd>Tuck it in</dd></div>
+        <div><dt>/pet top</dt><dd>See its favourite humans</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <p id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>

@@ -1,0 +1,53 @@
+/* Only what the public website adds. The shared white glass look is in style.css. */
+#bar > span { font-size: 1.1rem; }
+#account { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#face { border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 2px 8px rgb(84 104 158 / 0.5); }
+
+.note { color: var(--quiet); font-size: 0.9rem; max-width: 52ch; }
+main > section { margin-bottom: 96px; }
+
+#hero { text-align: center; }
+#hero .nest { margin-top: 100px; }
+#lead { max-width: 40ch; margin: 16px auto 28px; font-size: 1.1rem; text-wrap: balance; }
+#welcome .note { margin: 20px auto 0; }
+
+#servers h2 { margin-bottom: 8px; }
+#server-list { margin-top: 20px; }
+#server-list li { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+#server-list li:last-child { border-bottom: 0; }
+#server-list b { flex: 1; min-width: 0; font-weight: 400; overflow-wrap: anywhere; }
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #e3ebfb);
+  box-shadow: 0 0 0 2px #fff, 0 3px 10px rgb(84 104 158 / 0.4);
+  font-weight: 600;
+}
+
+#growing { text-align: center; }
+#growing h2, #commands h2 { font-size: 1.75rem; margin-bottom: 8px; }
+#growing .note { margin: 0 auto; }
+#early, #forms { display: grid; gap: 32px 24px; margin: 40px auto 0; }
+#early { grid-template-columns: repeat(3, 1fr); max-width: 640px; }
+#forms { grid-template-columns: repeat(4, 1fr); }
+#growing .pet { display: block; width: 100%; max-width: 168px; margin: 0 auto 8px; }
+#growing b { display: block; font-size: 1.1rem; font-weight: 400; }
+#growing li span { color: var(--quiet); font-size: 0.9rem; }
+
+#commands h2 { margin-bottom: 20px; }
+#commands dl > div { display: grid; grid-template-columns: 11rem 1fr; gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+#commands dl > div:last-child { border-bottom: 0; }
+#commands dt { font-weight: 600; }
+#commands dd { color: var(--quiet); }
+
+@media (max-width: 760px) {
+  main > section { margin-bottom: 72px; }
+  #forms { grid-template-columns: repeat(2, 1fr); }
+  #early { gap: 12px; }
+  #commands dl > div { grid-template-columns: 1fr; }
+}
