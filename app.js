@@ -1,4 +1,7 @@
+import { closeAdmin, openAdmin, paintPet } from './admin.js';
+import { keepLink, savedLink } from './line.js';
 import { drawPet } from './sprites.js';
+import { $, el, toast } from './ui.js';
 
 // IX's public ID. It is not a secret: it is part of every invite link.
 const CLIENT_ID = '1582738647197949984';
@@ -12,21 +15,6 @@ const CAN_INVITE = 0x8n | 0x20n; // Administrator or Manage Server
 // Must match a redirect saved on the app's OAuth2 page in the Discord developer portal.
 const HOME = location.origin + location.pathname.replace(/index\.html$/, '');
 
-const $ = (id) => document.getElementById(id);
-
-function el(tag, text, props = {}) {
-  const node = Object.assign(document.createElement(tag), props);
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-let toastTimer;
-function toast(text, bad = false) {
-  $('toast').textContent = text;
-  $('toast').className = bad ? 'show bad' : 'show';
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').className = ''; }, 6000);
-}
 
 // ---- Logging in -------------------------------------------------------------
 // Discord sends the visitor back here with a pass that only this browser tab keeps.
@@ -44,6 +32,7 @@ function logIn() {
 
 function logOut() {
   sessionStorage.removeItem('ix-login');
+  closeAdmin();
   show(null);
 }
 
@@ -136,7 +125,17 @@ function serverRow(guild) {
   return row;
 }
 
+/** Picks up the key when an admin opens the link from /ix-admin. */
+function finishAdminLink() {
+  const kept = keepLink(location.hash);
+  if (kept === null) return;
+  history.replaceState(null, '', HOME); // Keep the key out of the address bar and the history.
+  if (!kept) toast('That admin link is not complete. Open it from Discord again.', true);
+  else if (!savedLogin()) $('lead').textContent = 'Your admin controls are ready. Log in with Discord to open them.';
+}
+
 async function start() {
+  finishAdminLink();
   finishLogin();
   const login = savedLogin();
   if (!login) return;
@@ -145,6 +144,8 @@ async function start() {
   try {
     const [user, guilds] = await Promise.all([ask('/users/@me', login.token), ask('/users/@me/guilds', login.token)]);
     show(user, guilds);
+    const link = savedLink();
+    if (!openAdmin(user) && link) toast('These admin controls belong to another Discord account.', true);
   } catch (error) {
     if (error.expired) logOut();
     toast(error.message, true);
@@ -158,8 +159,10 @@ async function start() {
 
 const pets = [...document.querySelectorAll('canvas[data-sprite]')];
 let beat = 0;
-const paint = () => pets.forEach((canvas, i) =>
-  drawPet(canvas, { sprite: canvas.dataset.sprite, asleep: 'asleep' in canvas.dataset }, beat + i));
+function paint() {
+  pets.forEach((canvas, i) => drawPet(canvas, { sprite: canvas.dataset.sprite, asleep: 'asleep' in canvas.dataset }, beat + i));
+  paintPet(beat);
+}
 
 paint();
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -173,3 +176,5 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 $('login').onclick = logIn;
 $('logout').onclick = logOut;
 start();
+// An admin link opened in a tab that already shows this page only changes the part after #.
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#admin=')) start(); });

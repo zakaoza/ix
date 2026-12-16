@@ -32,6 +32,103 @@
       </div>
     </section>
 
+    <section id="admin" hidden>
+      <div id="admin-bar">
+        <p id="line" role="status"><i></i><span id="line-text"></span></p>
+        <button id="forget" class="plain" type="button">Remove from this browser</button>
+      </div>
+
+      <div id="connecting">
+        <h1>Admin</h1>
+        <p id="connecting-text" class="note"></p>
+        <button id="retry" class="strong" type="button" hidden>Try again</button>
+      </div>
+      <p id="homeless" class="note" hidden>IX is not in any server yet. Add it to one below.</p>
+
+      <div id="controls" hidden>
+        <div id="stage">
+          <label class="server"><span class="sr">Server</span><select id="guild"></select></label>
+          <div class="nest"><div class="orb glass"><canvas id="pet" class="pet" role="img"></canvas></div></div>
+          <h1 id="pet-name"></h1>
+          <p id="mood"></p>
+          <dl id="meters"></dl>
+          <p id="next"></p>
+          <div id="actions"></div>
+        </div>
+
+        <div id="columns">
+          <form id="say" class="card glass">
+            <h2>Speak</h2>
+            <label for="say-text">What should it say?</label>
+            <textarea id="say-text" rows="3" maxlength="500" required></textarea>
+            <button class="strong" type="submit">Say it in Discord</button>
+          </form>
+
+          <form id="settings" class="card glass">
+            <h2>Settings</h2>
+            <label for="set-name">Name</label>
+            <input id="set-name" maxlength="24" required autocomplete="off">
+            <label for="set-channel">Where it talks</label>
+            <select id="set-channel"></select>
+            <label for="set-speed">How fast it gets hungry</label>
+            <select id="set-speed">
+              <option value="0.5">Slow</option>
+              <option value="1">Normal</option>
+              <option value="2">Fast</option>
+              <option value="3">Very needy</option>
+            </select>
+            <label for="set-cooldown">Seconds each person waits between actions</label>
+            <input id="set-cooldown" type="number" min="0" max="3600" step="1" required>
+            <label class="check"><input id="set-chatty" type="checkbox"> Let it speak up by itself</label>
+            <button class="strong" type="submit">Save settings</button>
+          </form>
+
+          <form id="status" class="card glass">
+            <h2>Status</h2>
+            <label for="set-status">Shown under its name in every server</label>
+            <input id="set-status" maxlength="100" autocomplete="off" placeholder="Napping on a cloud">
+            <button class="strong" type="submit">Change status</button>
+          </form>
+
+          <section id="words" class="card glass">
+            <h2>Its own sayings</h2>
+            <p class="note">When it speaks up by itself, it sometimes picks one of these. They are used in every server.</p>
+            <form id="teach">
+              <label for="new-saying">Teach it a new one</label>
+              <input id="new-saying" maxlength="150" required autocomplete="off">
+              <button class="strong" type="submit">Teach it</button>
+            </form>
+            <ul id="sayings"></ul>
+          </section>
+
+          <section class="card glass">
+            <h2>Favourite humans</h2>
+            <ol id="top"></ol>
+          </section>
+
+          <section class="card glass">
+            <h2>Start over</h2>
+            <p class="note">For the server chosen at the top. Neither of these can be undone.</p>
+            <div id="endings">
+              <button id="reset" type="button">Swap it for a new egg</button>
+              <button id="leave" type="button">Leave this server</button>
+            </div>
+          </section>
+
+          <section id="admins" class="card glass" hidden>
+            <h2>Admins</h2>
+            <p class="note">Only you can see this. Admins can use every other control here, in every server. To add one, type <b>/ix-promote</b> in Discord and pick the person.</p>
+            <ul id="admin-list"></ul>
+          </section>
+
+          <section id="diary" class="card glass">
+            <h2>Diary</h2>
+            <ul id="log"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
     <section id="servers" class="card glass" hidden>
       <h2>Your servers</h2>
       <p id="servers-text" class="note"></p>
